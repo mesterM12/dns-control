@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { conditionOf, getStatus, isStatus, modeOf, resolversLabel, setEncrypted, stateLabel, stopResolver, WardRequestError, type Status } from "../src";
 
 const encrypted: Status = {
@@ -22,6 +23,24 @@ test("derives the mode and condition every client shows", () => {
   expect(stateLabel({ ...encrypted, dnscryptRunning: false })).toBe("Resolver offline");
   expect(resolversLabel(encrypted)).toBe("127.0.0.1 · ::1");
   expect(resolversLabel(automatic)).toBe("Network-provided (DHCP)");
+});
+
+const fixture = (name: string): unknown => JSON.parse(readFileSync(`${import.meta.dir}/../fixtures/${name}.json`, "utf8"));
+
+test("matches the shared fixtures the Rust menu bar app also reads", () => {
+  const expected = {
+    encrypted: ["encrypted", "Ward active"],
+    automatic: ["automatic", "Automatic"],
+    custom: ["custom", "Custom configuration"],
+    offline: ["offline", "Resolver offline"],
+    "no-network": ["unavailable", "No network"],
+  } as const;
+  for (const [name, [condition, label]] of Object.entries(expected)) {
+    const status = fixture(name);
+    expect(isStatus(status)).toBe(true);
+    expect(conditionOf(status as Status)).toBe(condition);
+    expect(stateLabel(status as Status)).toBe(label);
+  }
 });
 
 test("recognizes only well-formed status replies", () => {

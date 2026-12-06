@@ -8,11 +8,8 @@
     "apps/menubar": {
       "name": "@ward/menubar",
       "version": "0.0.0",
-      "dependencies": {
-        "@ward/api": "workspace:*",
-      },
       "devDependencies": {
-        "@perryts/perry": "0.5.1665",
+        "@tauri-apps/cli": "2.13.0",
       },
     },
     "apps/server": {
@@ -38,23 +35,29 @@
     },
   },
   "packages": {
-    "@perryts/perry": ["@perryts/perry@0.5.1665", "", { "optionalDependencies": { "@perryts/perry-darwin-arm64": "0.5.1665", "@perryts/perry-darwin-x64": "0.5.1665", "@perryts/perry-linux-arm64": "0.5.1665", "@perryts/perry-linux-arm64-musl": "0.5.1665", "@perryts/perry-linux-x64": "0.5.1665", "@perryts/perry-linux-x64-musl": "0.5.1665", "@perryts/perry-win32-arm64": "0.5.1665", "@perryts/perry-win32-x64": "0.5.1665" }, "bin": { "perry": "bin/perry.js" } }, "sha512-98Q8GyWfQznOR4Y/G0FkFOhF0bQxJNCWOWQtdh10H6Ko5y6VdalXntDvMVjy5Ed6ygmKnan9Wvau8Hpv3zXu/Q=="],
+    "@tauri-apps/cli": ["@tauri-apps/cli@2.13.0", "", { "optionalDependencies": { "@tauri-apps/cli-darwin-arm64": "2.13.0", "@tauri-apps/cli-darwin-x64": "2.13.0", "@tauri-apps/cli-linux-arm-gnueabihf": "2.13.0", "@tauri-apps/cli-linux-arm64-gnu": "2.13.0", "@tauri-apps/cli-linux-arm64-musl": "2.13.0", "@tauri-apps/cli-linux-riscv64-gnu": "2.13.0", "@tauri-apps/cli-linux-x64-gnu": "2.13.0", "@tauri-apps/cli-linux-x64-musl": "2.13.0", "@tauri-apps/cli-win32-arm64-msvc": "2.13.0", "@tauri-apps/cli-win32-ia32-msvc": "2.13.0", "@tauri-apps/cli-win32-x64-msvc": "2.13.0" }, "bin": { "tauri": "tauri.js" } }, "sha512-NhPUU24BnPfofhfPlPCJFPHVG9sVq7B4V9zGCRXFEhXFeNnLtjwnHSDoiR3IXoJUumsKd/q6sNLsMr/rr88GBQ=="],
 
-    "@perryts/perry-darwin-arm64": ["@perryts/perry-darwin-arm64@0.5.1665", "", { "os": "darwin", "cpu": "arm64" }, "sha512-tQidTXS+kAe3EYMcxtSfFT2NdBJWV1zXUG1tkH21isuJNcQWrXlPQlP0neX36ULopMKRopPVnaqddu68QclaOA=="],
+    "@tauri-apps/cli-darwin-arm64": ["@tauri-apps/cli-darwin-arm64@2.13.0", "", { "os": "darwin", "cpu": "arm64" }, "sha512-xqWG7E1j6HEcU0ZMXIxNP5MqtR3LKfvb+6iH5bvG6e3QgpaEP1Syz/j1fnX7M55Raqi6Rs4FJGTHlsG8C65Mtg=="],
 
-    "@perryts/perry-darwin-x64": ["@perryts/perry-darwin-x64@0.5.1665", "", { "os": "darwin", "cpu": "x64" }, "sha512-n4RPYBwYwILv9ScoEU9uJCNNBYMLnHpt3Od8wz994SawB23gcqfS5QScm8kwvggJkFyxEHZ2kes5V47e9EePFw=="],
+    "@tauri-apps/cli-darwin-x64": ["@tauri-apps/cli-darwin-x64@2.13.0", "", { "os": "darwin", "cpu": "x64" }, "sha512-L4WEEqEc7WH3KFCnbpSUnlPud5Qs/CQ+i1USaOvhwTy3PO3JpeW1sTKB7WKUG9QeGke7tE1KL8liVd8/3lpqgg=="],
 
-    "@perryts/perry-linux-arm64": ["@perryts/perry-linux-arm64@0.5.1665", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-kjxWCL7kYIR9bl26fikPG7g1ZIEywl3DQS69gGYvNLJbXZh8scWCHzAvxuF5J08FJt2rndC6ugb7HbKjjk+h+A=="],
+    "@tauri-apps/cli-linux-arm-gnueabihf": ["@tauri-apps/cli-linux-arm-gnueabihf@2.13.0", "", { "os": "linux", "cpu": "arm" }, "sha512-SRjozN64oQgs1I8ErMsNqTKmlSSyAQ9yVM7X+0FUkZQ0isqx42qOzJ02HkKhoEG/+ucZ15HjsL+LEe0ooFjxVg=="],
 
-    "@perryts/perry-linux-arm64-musl": ["@perryts/perry-linux-arm64-musl@0.5.1665", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-bAOVp1Thyn4xjB7d+stA4e/nsiG/hnwSw5CMM+3/6dtLZaRb/jaIHBbKfKw+RGEgvnB0omWkxAk64jVI9WqPZQ=="],
+    "@tauri-apps/cli-linux-arm64-gnu": ["@tauri-apps/cli-linux-arm64-gnu@2.13.0", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-ZZWiHcyrtLCCoUdfOBVWazKwDtc/c09BXrxziXcL2lUSnUBOWpzd9ROo0EzNDGDJEFB8S4cQHx+wRG6GL2MyFA=="],
 
-    "@perryts/perry-linux-x64": ["@perryts/perry-linux-x64@0.5.1665", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-klWx99yntaWD35yfF8/mHw5Idmf0f+L8/FZj3HfjAbNd5MvnW/Zg3ywo2yd+GU61o9Bg8hbzDSoXi5vO8k5/kw=="],
+    "@tauri-apps/cli-linux-arm64-musl": ["@tauri-apps/cli-linux-arm64-musl@2.13.0", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-0W9GgBF155WPbcVnYJHxDxVXDM/gYSywGKfGZIQrMMLv03AqeMcc+mxz4/NZBT5FO36jHPxhy8VNiy0yk+qfzQ=="],
 
-    "@perryts/perry-linux-x64-musl": ["@perryts/perry-linux-x64-musl@0.5.1665", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-o21kkt0TmKydliE8vOSrBLrUr0ELA3R/3e18ITm4fbirIuGjZ8Ge6fEZMA5NsuYFeo0QNXOhk3Hm8abmXZ1KHQ=="],
+    "@tauri-apps/cli-linux-riscv64-gnu": ["@tauri-apps/cli-linux-riscv64-gnu@2.13.0", "", { "os": "linux", "cpu": "none", "libc": "glibc" }, "sha512-1kKCOh768IIoqgE4o7g5zhi5SnbzqW8p82RmPcg8zFYLb17+LNwvMzpJexUWqIM2U2QkbT8rH0wfcjiaR6rTDA=="],
 
-    "@perryts/perry-win32-arm64": ["@perryts/perry-win32-arm64@0.5.1665", "", { "os": "win32", "cpu": "arm64" }, "sha512-x++FHuLDKKJBXhHk2+9QseKVUniW3yuflkyZ1IL0+WomonMFcP5vUdTLuYEbyrW5qLCnfKZxyuoqad/jwNqDSQ=="],
+    "@tauri-apps/cli-linux-x64-gnu": ["@tauri-apps/cli-linux-x64-gnu@2.13.0", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-Riq+64bPGAFoLjgnqcslFIb0Rijnm5oCjLCX6xZETWClNPMADmHflCyNwLO7XO3s97Uv6ZX2yTnpwULAyII08A=="],
 
-    "@perryts/perry-win32-x64": ["@perryts/perry-win32-x64@0.5.1665", "", { "os": "win32", "cpu": "x64" }, "sha512-gcf93NPdTPvV7PAygQdWt/2tmwHwHu59zgcutN9bbJwmBqPwHIDeblNI2/tMwIkhfjwZyALmnIJ46l7PgbDBLA=="],
+    "@tauri-apps/cli-linux-x64-musl": ["@tauri-apps/cli-linux-x64-musl@2.13.0", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-xbkW27qp9+YrU1pLebEJy300jH9NtUWEAMpMsCYS3KiZ00jv9ui3p26YWINhTgo+Yj53CDTK9B7ROViCKAluqQ=="],
+
+    "@tauri-apps/cli-win32-arm64-msvc": ["@tauri-apps/cli-win32-arm64-msvc@2.13.0", "", { "os": "win32", "cpu": "arm64" }, "sha512-gjjU8TYHXPenmQvmdvJYwGX1KNHBG/3dXviJvBuX2S1hV4uOFMulTVWnPKPn3N/HgfCn0p5+7HzPKKobdNAfSg=="],
+
+    "@tauri-apps/cli-win32-ia32-msvc": ["@tauri-apps/cli-win32-ia32-msvc@2.13.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-9Ln67dSuuIaVJAhdvOnJOtD9gQxeHCvhQ6OcbkxaM0EZu1Ed1ZqxImpyVBov6c7AJfzpollO93i7ZXJGsnYMtQ=="],
+
+    "@tauri-apps/cli-win32-x64-msvc": ["@tauri-apps/cli-win32-x64-msvc@2.13.0", "", { "os": "win32", "cpu": "x64" }, "sha512-IPcIRMjzAXgYTH+rQxFQFwrHu4/3txIA2ONNmQpWUCHXQgukazrPYJrKaMJSjDh83ysbusjsQ16Z89qhtxFNJA=="],
 
     "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
 

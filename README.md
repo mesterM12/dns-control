@@ -54,7 +54,7 @@ If you already use mise, skip this step.
 
 ### 2. Download and build Ward
 
-Choose a permanent home for the checkout. These commands use HTTPS, so no GitHub account or SSH key is needed to clone. `mise install` installs the Bun and dnscrypt-proxy versions pinned in [`mise.toml`](mise.toml):
+Choose a permanent home for the checkout. These commands use HTTPS, so no GitHub account or SSH key is needed to clone. `mise install` installs the Bun, dnscrypt-proxy and Rust versions pinned in [`mise.toml`](mise.toml); Rust is only for building the optional menu bar app:
 
 ```sh
 mkdir -p ~/Applications
@@ -118,7 +118,7 @@ Both commands should return addresses. Expand **Connection details** to confirm 
 <td><img src="docs/images/ward-menubar-automatic.png" alt="Ward's menu bar menu in automatic mode: a dim sigil, network-provided DNS and Turn On Encrypted DNS." width="280" /></td>
 </tr></table>
 
-`Ward.app` puts the sigil in your menu bar: solid while encrypted DNS is active, dim for automatic DNS, and an exclamation mark when the resolver or the panel service needs attention. Its menu shows the network, DNS servers and resolver, and switches mode, stops the resolver or opens the panel. It is a native AppKit app compiled from TypeScript with [Perry](https://github.com/PerryTS/perry), about 9 MB, and a client of the same local service as the panel.
+`Ward.app` puts the sigil in your menu bar: solid while encrypted DNS is active, dim for automatic DNS, and an exclamation mark when the resolver or the panel service needs attention. Its menu shows the network, DNS servers and resolver, and switches mode, stops the resolver or opens the panel. It is a [Tauri](https://tauri.app/) app written in Rust: a native tray icon and menu with no window, about 4 MB, and a client of the same local service as the panel.
 
 With the panel service from step 4 running:
 
@@ -126,7 +126,7 @@ With the panel service from step 4 running:
 bun run install:menubar
 ```
 
-This builds the app, copies it to `~/Applications/Ward.app` and starts it at login. **Quit Ward Menu** stops it until you next log in or open the app. The build needs Apple's Command Line Tools; Perry comes from the project's dependencies.
+This builds the app, copies it to `~/Applications/Ward.app` and starts it at login. **Quit Ward Menu** stops it until you next log in or open the app. The build needs Apple's Command Line Tools and the Rust toolchain that `mise install` added in step 2; the Tauri CLI comes from the project's dependencies.
 
 ## Raycast or Tinycast (optional)
 
@@ -166,7 +166,7 @@ The dedicated dnscrypt-proxy daemon runs as root using a root-owned binary and c
 | --- | --- |
 | `apps/server` | The local control service (Bun): status, DNS changes and the panel's files |
 | `apps/web` | The browser panel: HTML, CSS and its TypeScript client |
-| `apps/menubar` | The menu bar app (Perry → native AppKit) |
+| `apps/menubar` | The menu bar app (Tauri; Rust in `src-tauri`) |
 | `apps/raycast` | The Raycast/Tinycast extension (npm) |
 | `packages/api` | `@ward/api`: the status contract, labels and HTTP client every app shares |
 | `system/helper` | The root helper and its mocked tests |
@@ -184,7 +184,7 @@ bun run check
 bun run test
 ```
 
-`check` builds the browser and server; `bun run build:menubar` builds `apps/menubar/build/Ward.app`. Tests cover the shared API contract, the server's change rule, the menu bar menu, installer safeguards, client behavior and mocked privileged-helper scenarios without changing live DNS. The helper tests also require Python 3; check `python3 --version` (Apple's Command Line Tools normally provide it), or install it with `mise use -g python`.
+`check` builds the browser and server; `bun run build:menubar` builds `apps/menubar/src-tauri/target/release/bundle/macos/Ward.app`. `bun run test` covers the shared API contract, the server's change rule, installer safeguards, client behavior and mocked privileged-helper scenarios without changing live DNS. The helper tests also require Python 3; check `python3 --version` (Apple's Command Line Tools normally provide it), or install it with `mise use -g python`. `bun run test:menubar` runs the menu bar app's Rust tests: its menu, its HTTP requests and the shared status fixtures in `packages/api/fixtures`.
 
 For a foreground panel, stop the installed panel agent first to free port 43173, then run `bun run start` from the checkout. See [foreground development](docs/OPERATIONS.md#foreground-development).
 
@@ -200,4 +200,4 @@ Local lint uses ESLint and Prettier without Store profile validation. `npm run l
 
 ## License & credits
 
-[MIT](LICENSE). Ward uses [dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy) and builds its menu bar app with [Perry](https://github.com/PerryTS/perry). The interface bundles [Geist](apps/web/public/fonts/geist-LICENSE.txt) and [JetBrains Mono](apps/web/public/fonts/jetbrains-mono-LICENSE.txt) under the SIL Open Font License.
+[MIT](LICENSE). Ward uses [dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy) and builds its menu bar app with [Tauri](https://tauri.app/). The interface bundles [Geist](apps/web/public/fonts/geist-LICENSE.txt) and [JetBrains Mono](apps/web/public/fonts/jetbrains-mono-LICENSE.txt) under the SIL Open Font License.

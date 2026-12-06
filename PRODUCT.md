@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Delegated: Bun's built-in HTTP server with static HTML, CSS, and TypeScript to minimize local overhead. A Bun-workspace monorepo: the panel, a native menu bar app (TypeScript compiled by Perry to AppKit) and a Raycast/Tinycast extension are clients of that one service, sharing `@ward/api`.
+Delegated: Bun's built-in HTTP server with static HTML, CSS, and TypeScript to minimize local overhead. A Bun-workspace monorepo: the panel, a native menu bar app (Tauri, in Rust) and a Raycast/Tinycast extension are clients of that one service, sharing `@ward/api`.
 
 ## Users
 

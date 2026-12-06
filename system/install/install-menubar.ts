@@ -24,7 +24,7 @@ export function menubarAgentPlist(executable: string) {
 if (import.meta.main) {
   const { home } = userDomain();
   const root = join(import.meta.dir, "..", "..");
-  const built = join(root, "apps", "menubar", "build", "Ward.app");
+  const built = join(root, "apps", "menubar", "src-tauri", "target", "release", "bundle", "macos", "Ward.app");
   const installed = join(home, "Applications", "Ward.app");
 
   const build = Bun.spawnSync([process.execPath, "run", "build"], { cwd: join(root, "apps", "menubar"), stdout: "inherit", stderr: "inherit" });

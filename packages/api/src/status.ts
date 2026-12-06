@@ -1,6 +1,7 @@
 // The contract every Ward client shares with the local control service.
-// Pure data and functions only: the Perry menu bar app compiles this file
-// natively, so it must not depend on fetch, the DOM or Node built-ins.
+// Pure data and functions only, so the panel bundles it without Node
+// built-ins. The Rust menu bar app (apps/menubar) mirrors `Status` and the
+// labels; both test suites read ../fixtures so the two copies stay in step.
 
 export const controlPort = 43173;
 export const controlPageUrl = `http://127.0.0.1:${controlPort}`;

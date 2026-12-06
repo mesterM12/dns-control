@@ -14,6 +14,7 @@
     "start": "bun apps/server/src/server.ts",
     "check": "bun run build && bun run --filter @ward/server check",
     "test": "bun test && python3 system/helper/test-helper.py",
+    "test:menubar": "bun run --filter @ward/menubar test",
     "install:agent": "bun system/install/install-launch-agent.ts",
     "install:helper": "bun system/install/install-privileged-helper.ts",
     "install:resolver": "bun system/install/install-resolver.ts",

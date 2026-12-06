@@ -4,23 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun scripts/build.ts",
-    "test": "bun test"
-  },
-  "dependencies": {
-    "@ward/api": "workspace:*"
+    "build": "tauri build --bundles app",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "devDependencies": {
-    "@perryts/perry": "0.5.1665"
-  },
-  "perry": {
-    "compilePackages": [
-      "@ward/api"
-    ],
-    "allow": {
-      "compilePackages": [
-        "@ward/api"
-      ]
-    }
+    "@tauri-apps/cli": "2.13.0"
   }
 }

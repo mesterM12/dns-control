@@ -2,7 +2,7 @@
 logs/
 state.json
 apps/web/public/app.js
-apps/menubar/build/
+apps/menubar/src-tauri/target/
 apps/raycast/dist/
 node_modules/
 apps/raycast/raycast-env.d.ts

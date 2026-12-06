@@ -1,0 +1,1 @@
+Status replies from `GET /api/status`, one per state the clients render. The TypeScript tests (`packages/api/test`) and the menu bar app's Rust tests (`apps/menubar/src-tauri`) both read these files, so the Rust copy of the `Status` contract fails its tests if it drifts from `src/status.ts`.
