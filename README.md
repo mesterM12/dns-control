@@ -123,8 +123,11 @@ Both commands should return addresses. Expand **Connection details** to confirm 
 With the panel service from step 4 running:
 
 ```sh
+bun run setup:signing
 bun run install:menubar
 ```
+
+`setup:signing` creates a self-signed code-signing identity, **Ward Local Code Signing**, in your login keychain; the key never leaves this Mac and only `codesign` may use it. `install:menubar` signs `Ward.app` with it. An ad-hoc signed build works too, but on macOS 27 the system then tracks its menu bar icon by app name instead of bundle identifier, so menu bar managers such as Ice 2 can't show, hide or open it.
 
 This builds the app, copies it to `~/Applications/Ward.app` and starts it at login. **Quit Ward Menu** stops it until you next log in or open the app. The build needs Apple's Command Line Tools and the Rust toolchain that `mise install` added in step 2; the Tauri CLI comes from the project's dependencies.
 

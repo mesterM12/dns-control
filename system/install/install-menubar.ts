@@ -2,6 +2,7 @@
 // only a client of the panel service (install:agent), which it needs running.
 import { cp, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { hasSigningIdentity, signingIdentity } from "./create-signing-identity";
 import { installLaunchAgent, userDomain, xml } from "./launchd";
 
 const label = "com.local.ward-menubar";
@@ -27,7 +28,12 @@ if (import.meta.main) {
   const built = join(root, "apps", "menubar", "src-tauri", "target", "release", "bundle", "macos", "Ward.app");
   const installed = join(home, "Applications", "Ward.app");
 
-  const build = Bun.spawnSync([process.execPath, "run", "build"], { cwd: join(root, "apps", "menubar"), stdout: "inherit", stderr: "inherit" });
+  // Tauri signs with APPLE_SIGNING_IDENTITY; without it the app is ad-hoc signed,
+  // which macOS 27 menu bar managers cannot show or hide (see create-signing-identity.ts).
+  const signed = hasSigningIdentity();
+  if (!signed) console.warn(`No "${signingIdentity}" identity; Ward.app will be ad-hoc signed. Run bun run setup:signing first.`);
+  const env = signed ? { ...process.env, APPLE_SIGNING_IDENTITY: signingIdentity } : process.env;
+  const build = Bun.spawnSync([process.execPath, "run", "build"], { cwd: join(root, "apps", "menubar"), env, stdout: "inherit", stderr: "inherit" });
   if (build.exitCode !== 0) throw new Error("Ward.app did not build.");
 
   const plistPath = join(home, "Library", "LaunchAgents", `${label}.plist`);

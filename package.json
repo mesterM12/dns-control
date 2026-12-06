@@ -18,6 +18,7 @@
     "install:agent": "bun system/install/install-launch-agent.ts",
     "install:helper": "bun system/install/install-privileged-helper.ts",
     "install:resolver": "bun system/install/install-resolver.ts",
+    "setup:signing": "bun system/install/create-signing-identity.ts",
     "install:menubar": "bun system/install/install-menubar.ts"
   }
 }
