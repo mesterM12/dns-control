@@ -23,13 +23,14 @@
   ],
   "main": "src/status.tsx",
   "scripts": {
-    "build": "ray build",
+    "build": "ray build -e dist -o dist",
     "dev": "ray develop",
     "lint": "eslint src eslint.config.mjs --max-warnings=0 && prettier --check src eslint.config.mjs package.json",
     "lint:store": "ray lint"
   },
   "dependencies": {
-    "@raycast/api": "^2.11.1"
+    "@raycast/api": "^2.11.1",
+    "@ward/api": "file:../../packages/api"
   },
   "devDependencies": {
     "@raycast/eslint-config": "^2.2.0",

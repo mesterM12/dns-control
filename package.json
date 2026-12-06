@@ -1,17 +1,22 @@
 {
-  "name": "dns-control",
+  "name": "ward",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/server",
+    "apps/web",
+    "apps/menubar",
+    "packages/*"
+  ],
   "scripts": {
-    "build": "bun build src/client.ts --target=browser --minify --outfile public/app.js",
-    "start": "bun src/server.ts",
-    "check": "bun run build && bun build src/server.ts --target=bun --outdir=/tmp/dns-control-check",
-    "test": "bun test scripts && python3 scripts/test-helper.py",
-    "install:agent": "bun scripts/install-launch-agent.ts",
-    "install:helper": "bun scripts/install-privileged-helper.ts",
-    "install:resolver": "bun scripts/install-resolver.ts"
-  },
-  "devDependencies": {
-    "happy-dom": "^21.0.4"
+    "build": "bun run --filter @ward/web build",
+    "build:menubar": "bun run --filter @ward/menubar build",
+    "start": "bun apps/server/src/server.ts",
+    "check": "bun run build && bun run --filter @ward/server check",
+    "test": "bun test && python3 system/helper/test-helper.py",
+    "install:agent": "bun system/install/install-launch-agent.ts",
+    "install:helper": "bun system/install/install-privileged-helper.ts",
+    "install:resolver": "bun system/install/install-resolver.ts",
+    "install:menubar": "bun system/install/install-menubar.ts"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "name": "@ward/menubar",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@ward/api": "workspace:*"
+  },
+  "devDependencies": {
+    "@perryts/perry": "0.5.1665"
+  },
+  "perry": {
+    "compilePackages": [
+      "@ward/api"
+    ],
+    "allow": {
+      "compilePackages": [
+        "@ward/api"
+      ]
+    }
+  }
+}

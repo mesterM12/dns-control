@@ -7,7 +7,7 @@ import re
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 MOCK = r'''#!/usr/bin/env python3
 from pathlib import Path
 import os, sys, json
@@ -80,7 +80,7 @@ elif name == 'dig':
 
 with tempfile.TemporaryDirectory(prefix="dns-control-helper-test-") as directory:
     root = Path(directory)
-    source = (ROOT / "privileged/dns-control-helper").read_text()
+    source = (ROOT / "dns-control-helper").read_text()
     for constant, command in [
         ("NETWORKSETUP", "networksetup"),
         ("ROUTE", "route"),

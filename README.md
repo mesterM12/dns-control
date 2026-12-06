@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="raycast/assets/icon.png" alt="Ward sigil" width="88" />
+  <img src="apps/raycast/assets/icon.png" alt="Ward sigil" width="88" />
   <h1>Ward</h1>
   <p><strong>A little magic between you and the wire.</strong></p>
   <p>A one-click encrypted DNS switch for your Mac.</p>
-  <p>macOS · Bun · dnscrypt-proxy · Raycast optional</p>
-  <p><a href="#install-on-a-new-mac">Install</a> · <a href="#raycast-optional">Raycast</a> · <a href="docs/OPERATIONS.md">Troubleshooting & maintenance</a> · <a href="LICENSE">MIT license</a></p>
+  <p>macOS · Bun · dnscrypt-proxy · menu bar, Raycast and Tinycast optional</p>
+  <p><a href="#install-on-a-new-mac">Install</a> · <a href="#menu-bar-optional">Menu bar</a> · <a href="#raycast-or-tinycast-optional">Raycast & Tinycast</a> · <a href="docs/OPERATIONS.md">Troubleshooting & maintenance</a> · <a href="LICENSE">MIT license</a></p>
 </div>
 
 ![Ward with encrypted DNS active: a large sage circular sigil above network status.](docs/images/ward-encrypted.jpg)
@@ -15,7 +15,8 @@ Click the circular Ward logo to switch your active network between a local encry
 
 - **One clear control.** The logo is the on/off button, with keyboard support and accessible status updates.
 - **A quiet local panel.** Network, resolver process and connection details at `http://127.0.0.1:43173`.
-- **Raycast commands.** Check status, toggle, choose a mode or open the panel from your launcher.
+- **A menu bar icon.** A native menu bar app shows the mode at a glance and switches it in two clicks.
+- **Launcher commands.** Check status, toggle, choose a mode or open the panel from Raycast or Tinycast.
 - **Checks before switching.** The helper verifies the dedicated resolver's IPv4 and IPv6 loopback listeners over UDP and TCP, then checks DNS responses before changing network settings.
 - **A deliberate stop.** Stop resolver restores automatic DNS before unloading Ward's dedicated resolver service.
 
@@ -32,7 +33,7 @@ Ward changes the DNS settings of the active macOS network service. It does not e
 
 ## Install on a new Mac
 
-This is a source installation. You need an administrator account, an internet connection and a Mac supported by current [Bun](https://bun.sh/docs/installation) releases. [mise](https://mise.jdx.dev/) installs the project's tools; Raycast is optional. The example below uses an IPv4 internet connection and supports both IPv4 and IPv6 local DNS clients.
+This is a source installation. You need an administrator account, an internet connection and a Mac supported by current [Bun](https://bun.sh/docs/installation) releases. [mise](https://mise.jdx.dev/) installs the project's tools; the menu bar app, Raycast and Tinycast are optional. The example below uses an IPv4 internet connection and supports both IPv4 and IPv6 local DNS clients.
 
 ### 1. Install the tools
 
@@ -68,7 +69,7 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-The build creates `public/app.js`, which is intentionally excluded from Git. Keep this folder in place: the login service runs directly from it, using the Bun pinned in `mise.toml`.
+The build creates `apps/web/public/app.js`, which is intentionally excluded from Git. Keep this folder in place: the login service runs directly from it, using the Bun pinned in `mise.toml`.
 
 mise installs only the dnscrypt-proxy executable and never starts it. Ward installs and manages its own copy; two resolvers cannot own the same port. If you already run another DNS service, review the [existing-resolver guidance](docs/OPERATIONS.md#another-resolver-or-vpn-is-already-running) first.
 
@@ -110,19 +111,38 @@ dig @::1 example.com A +short
 
 Both commands should return addresses. Expand **Connection details** to confirm the selected service and loopback DNS addresses. If the panel cannot switch, use the [troubleshooting and recovery guide](docs/OPERATIONS.md#troubleshooting).
 
-## Raycast (optional)
+## Menu bar (optional)
 
-Install [Raycast](https://www.raycast.com/) first. From the Ward checkout, install Node.js 24 LTS (pinned in [`raycast/mise.toml`](raycast/mise.toml)) and import the local extension:
+<table><tr>
+<td><img src="docs/images/ward-menubar-encrypted.png" alt="Ward's menu bar menu with encrypted DNS active: a lit sigil, Wi-Fi and loopback DNS details, and Use Automatic DNS." width="280" /></td>
+<td><img src="docs/images/ward-menubar-automatic.png" alt="Ward's menu bar menu in automatic mode: a dim sigil, network-provided DNS and Turn On Encrypted DNS." width="280" /></td>
+</tr></table>
+
+`Ward.app` puts the sigil in your menu bar: solid while encrypted DNS is active, dim for automatic DNS, and an exclamation mark when the resolver or the panel service needs attention. Its menu shows the network, DNS servers and resolver, and switches mode, stops the resolver or opens the panel. It is a native AppKit app compiled from TypeScript with [Perry](https://github.com/PerryTS/perry), about 9 MB, and a client of the same local service as the panel.
+
+With the panel service from step 4 running:
 
 ```sh
-cd raycast
+bun run install:menubar
+```
+
+This builds the app, copies it to `~/Applications/Ward.app` and starts it at login. **Quit Ward Menu** stops it until you next log in or open the app. The build needs Apple's Command Line Tools; Perry comes from the project's dependencies.
+
+## Raycast or Tinycast (optional)
+
+The extension in `apps/raycast` works in [Raycast](https://www.raycast.com/) and in [Tinycast](https://github.com/abue-ammar/tinycast). From the Ward checkout, install Node.js 24 LTS (pinned in [`apps/raycast/mise.toml`](apps/raycast/mise.toml)) and the extension's dependencies:
+
+```sh
+cd apps/raycast
 mise trust
 mise install
 npm ci
-npm run dev
 ```
 
-Keep Raycast running while the development command registers the extension. Once its commands appear in Raycast, you can stop the watcher with **Ctrl-C**; the extension remains installed. Keep Ward's local panel service running for these commands to work.
+- **Raycast:** run `npm run dev` with Raycast open. Once Ward's commands appear in Raycast, stop the watcher with **Ctrl-C**; the extension stays installed.
+- **Tinycast:** run `npm run build`, then choose **Settings → Extensions → Install New → Add from folder** in Tinycast and select `apps/raycast/dist`.
+
+Keep Ward's local panel service running for these commands to work.
 
 | Command | What it does |
 | --- | --- |
@@ -136,9 +156,23 @@ This is a local extension. No Raycast Store username, account or publication is 
 
 ## How it runs
 
-The browser talks to a Bun service bound only to `127.0.0.1` and `::1`. The service rejects cross-origin changes and calls a root-owned helper with only three accepted actions: `enable`, `disable` and `stop`. The installer grants the installing macOS user passwordless access to those exact helper actions, rather than unrestricted administrator commands. Ordinary toggles do not ask for or store passwords.
+The panel, the menu bar app and the launcher extension all talk to one Bun service bound only to `127.0.0.1` and `::1`, and only that service calls the root-owned helper, with one of three accepted actions: `enable`, `disable` and `stop`. Changes need no credentials, since everything runs on your Mac; the service only refuses a change that another website triggers in your browser (a request whose `Origin` is a different site). The installer grants the installing macOS user passwordless access to those exact helper actions, rather than unrestricted administrator commands. Ordinary toggles do not ask for or store passwords.
 
-The dedicated dnscrypt-proxy daemon runs as root using a root-owned binary and configuration in `/Library/Application Support/DNS Control`. Its launchd label is `com.local.dnscrypt-proxy`; the panel's user service is `com.local.dns-control`. The repository and internal identifiers retain the original `dns-control` name.
+The dedicated dnscrypt-proxy daemon runs as root using a root-owned binary and configuration in `/Library/Application Support/DNS Control`. Its launchd label is `com.local.dnscrypt-proxy`; the panel's user service is `com.local.dns-control` and the menu bar app's is `com.local.ward-menubar`. The repository and internal identifiers retain the original `dns-control` name.
+
+### Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `apps/server` | The local control service (Bun): status, DNS changes and the panel's files |
+| `apps/web` | The browser panel: HTML, CSS and its TypeScript client |
+| `apps/menubar` | The menu bar app (Perry → native AppKit) |
+| `apps/raycast` | The Raycast/Tinycast extension (npm) |
+| `packages/api` | `@ward/api`: the status contract, labels and HTTP client every app shares |
+| `system/helper` | The root helper and its mocked tests |
+| `system/install` | Installers for the resolver, helper, panel agent and menu bar app |
+
+Bun workspaces cover everything except `apps/raycast`, which keeps npm because Raycast's build tools expect it; it uses `@ward/api` through a `file:` dependency.
 
 See [maintenance, installed paths and removal](docs/OPERATIONS.md) before changing the resolver, moving the checkout or uninstalling Ward. Keep private provider settings and logs local; the shared example contains only a public endpoint.
 
@@ -150,11 +184,11 @@ bun run check
 bun run test
 ```
 
-`check` builds the browser and server. Tests cover installer safeguards, client behavior and mocked privileged-helper scenarios without changing live DNS. The helper tests also require Python 3; check `python3 --version` (Apple's Command Line Tools normally provide it), or install it with `mise use -g python`.
+`check` builds the browser and server; `bun run build:menubar` builds `apps/menubar/build/Ward.app`. Tests cover the shared API contract, the server's change rule, the menu bar menu, installer safeguards, client behavior and mocked privileged-helper scenarios without changing live DNS. The helper tests also require Python 3; check `python3 --version` (Apple's Command Line Tools normally provide it), or install it with `mise use -g python`.
 
 For a foreground panel, stop the installed panel agent first to free port 43173, then run `bun run start` from the checkout. See [foreground development](docs/OPERATIONS.md#foreground-development).
 
-For the Raycast extension, from `raycast/`:
+For the Raycast/Tinycast extension, from `apps/raycast/`:
 
 ```sh
 npm run lint
@@ -166,4 +200,4 @@ Local lint uses ESLint and Prettier without Store profile validation. `npm run l
 
 ## License & credits
 
-[MIT](LICENSE). Ward uses [dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy). The interface bundles [Geist](public/fonts/geist-LICENSE.txt) and [JetBrains Mono](public/fonts/jetbrains-mono-LICENSE.txt) under the SIL Open Font License.
+[MIT](LICENSE). Ward uses [dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy) and builds its menu bar app with [Perry](https://github.com/PerryTS/perry). The interface bundles [Geist](apps/web/public/fonts/geist-LICENSE.txt) and [JetBrains Mono](apps/web/public/fonts/jetbrains-mono-LICENSE.txt) under the SIL Open Font License.

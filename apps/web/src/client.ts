@@ -1,13 +1,12 @@
-type Status = {
-  enabled: boolean;
-  activeService: string | null;
-  activeInterface: string | null;
-  configuredResolvers: string[];
-  dnscryptRunning: boolean;
-  lastAction: string | null;
-  lastError: string | null;
-};
-type Mode = "encrypted" | "automatic";
+import {
+  conditionOf,
+  modeOf,
+  modeTitle,
+  resolversLabel,
+  routes,
+  stateLabel,
+  type Status,
+} from "@ward/api/status";
 
 const $ = (id: string) => document.getElementById(id)!;
 const toggle = $("toggle") as HTMLButtonElement;
@@ -17,14 +16,6 @@ let current: Status | undefined;
 let busy = false;
 let available = false;
 let changeVersion = 0;
-
-function modeOf(status: Status): Mode | "custom" {
-  return status.enabled
-    ? "encrypted"
-    : status.configuredResolvers.length
-      ? "custom"
-      : "automatic";
-}
 
 function message(text: string | null, error = false) {
   $("message").textContent = text ?? "";
@@ -61,21 +52,14 @@ function updateControls() {
 function render(status: Status) {
   current = status;
   available = true;
+  const condition = conditionOf(status);
+  const noNetwork = condition === "unavailable";
+  const offline = condition === "offline";
   const mode = modeOf(status);
-  const noNetwork = !status.activeService;
-  const offline = status.enabled && !status.dnscryptRunning;
-  document.body.dataset.state = noNetwork
-    ? "unavailable"
-    : offline
-      ? "warning"
-      : mode;
+  document.body.dataset.state = offline ? "warning" : condition;
   $("resolver-title").textContent = noNetwork
     ? "Not connected."
-    : mode === "encrypted"
-      ? "Encrypted DNS"
-      : mode === "automatic"
-        ? "Automatic DNS"
-        : "Custom DNS";
+    : modeTitle[mode];
   $("resolver-description").textContent = noNetwork
     ? "Connect to a network to read its DNS settings."
     : offline
@@ -85,22 +69,13 @@ function render(status: Status) {
         : mode === "automatic"
           ? "Using network-provided DNS."
           : "Using your configured DNS servers.";
-  $("state-label").textContent = noNetwork
-    ? "No network"
-    : offline
-      ? "Resolver offline"
-      : mode === "encrypted"
-        ? "Ward active"
-        : mode === "automatic"
-          ? "Automatic"
-          : "Custom configuration";
+  $("state-label").textContent = stateLabel(status);
   $("network-mode").textContent = noNetwork
     ? "No active network"
     : `${mode} mode`;
   $("service").textContent = status.activeService ?? "Not connected";
   $("interface").textContent = status.activeInterface ?? "—";
-  $("servers").textContent =
-    status.configuredResolvers.join(" · ") || "Network-provided (DHCP)";
+  $("servers").textContent = resolversLabel(status);
   $("last-action").textContent = status.lastAction ?? "No changes recorded.";
   $("process").replaceChildren();
   const dot = document.createElement("span");
@@ -115,7 +90,7 @@ async function refresh() {
   if (busy || stopDialog.open) return;
   const version = changeVersion;
   try {
-    const response = await fetch("/api/status", {
+    const response = await fetch(routes.status, {
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     });
@@ -146,7 +121,7 @@ async function refresh() {
 
 toggle.addEventListener("click", () => {
   if (!current || !available || busy || toggle.disabled) return;
-  void mutate("/api/toggle", { enabled: !current.enabled });
+  void mutate(routes.toggle, { enabled: !current.enabled });
 });
 
 async function mutate(path: string, body?: { enabled: boolean }) {
@@ -154,7 +129,7 @@ async function mutate(path: string, body?: { enabled: boolean }) {
   busy = true;
   updateControls();
   message(
-    path === "/api/stop-proxy"
+    path === routes.stopResolver
       ? "Restoring automatic DNS and stopping the local resolver…"
       : "Applying your DNS configuration…",
   );
@@ -195,7 +170,7 @@ stopProxy.addEventListener("click", () => {
 });
 stopDialog.addEventListener("close", () => {
   if (stopDialog.returnValue === "confirm" && !busy)
-    void mutate("/api/stop-proxy");
+    void mutate(routes.stopResolver);
 });
 
 void refresh();

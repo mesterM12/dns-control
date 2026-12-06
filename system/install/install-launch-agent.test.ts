@@ -12,7 +12,7 @@ test("falls back to the running Bun when mise is not installed", () => {
 
 test("writes a valid property list from the checkout path", () => {
   const plist = launchAgentPlist("/Users/a&b/ward", "/usr/local/bin/mise", "/unused/bun");
-  expect(plist).toContain("<string>/usr/local/bin/mise</string><string>exec</string><string>--</string><string>bun</string><string>/Users/a&amp;b/ward/src/server.ts</string>");
+  expect(plist).toContain("<string>/usr/local/bin/mise</string><string>exec</string><string>--</string><string>bun</string><string>/Users/a&amp;b/ward/apps/server/src/server.ts</string>");
   expect(plist).toContain("<key>WorkingDirectory</key><string>/Users/a&amp;b/ward</string>");
   const lint = Bun.spawnSync(["/usr/bin/plutil", "-lint", "-"], { stdin: new TextEncoder().encode(plist), stdout: "pipe" });
   expect(lint.exitCode).toBe(0);

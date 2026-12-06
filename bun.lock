@@ -4,17 +4,71 @@
   "workspaces": {
     "": {
       "name": "dns-control",
+    },
+    "apps/menubar": {
+      "name": "@ward/menubar",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ward/api": "workspace:*",
+      },
+      "devDependencies": {
+        "@perryts/perry": "0.5.1665",
+      },
+    },
+    "apps/server": {
+      "name": "@ward/server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ward/api": "workspace:*",
+      },
+    },
+    "apps/web": {
+      "name": "@ward/web",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ward/api": "workspace:*",
+      },
       "devDependencies": {
         "happy-dom": "^21.0.4",
       },
     },
+    "packages/api": {
+      "name": "@ward/api",
+      "version": "0.0.0",
+    },
   },
   "packages": {
+    "@perryts/perry": ["@perryts/perry@0.5.1665", "", { "optionalDependencies": { "@perryts/perry-darwin-arm64": "0.5.1665", "@perryts/perry-darwin-x64": "0.5.1665", "@perryts/perry-linux-arm64": "0.5.1665", "@perryts/perry-linux-arm64-musl": "0.5.1665", "@perryts/perry-linux-x64": "0.5.1665", "@perryts/perry-linux-x64-musl": "0.5.1665", "@perryts/perry-win32-arm64": "0.5.1665", "@perryts/perry-win32-x64": "0.5.1665" }, "bin": { "perry": "bin/perry.js" } }, "sha512-98Q8GyWfQznOR4Y/G0FkFOhF0bQxJNCWOWQtdh10H6Ko5y6VdalXntDvMVjy5Ed6ygmKnan9Wvau8Hpv3zXu/Q=="],
+
+    "@perryts/perry-darwin-arm64": ["@perryts/perry-darwin-arm64@0.5.1665", "", { "os": "darwin", "cpu": "arm64" }, "sha512-tQidTXS+kAe3EYMcxtSfFT2NdBJWV1zXUG1tkH21isuJNcQWrXlPQlP0neX36ULopMKRopPVnaqddu68QclaOA=="],
+
+    "@perryts/perry-darwin-x64": ["@perryts/perry-darwin-x64@0.5.1665", "", { "os": "darwin", "cpu": "x64" }, "sha512-n4RPYBwYwILv9ScoEU9uJCNNBYMLnHpt3Od8wz994SawB23gcqfS5QScm8kwvggJkFyxEHZ2kes5V47e9EePFw=="],
+
+    "@perryts/perry-linux-arm64": ["@perryts/perry-linux-arm64@0.5.1665", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-kjxWCL7kYIR9bl26fikPG7g1ZIEywl3DQS69gGYvNLJbXZh8scWCHzAvxuF5J08FJt2rndC6ugb7HbKjjk+h+A=="],
+
+    "@perryts/perry-linux-arm64-musl": ["@perryts/perry-linux-arm64-musl@0.5.1665", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-bAOVp1Thyn4xjB7d+stA4e/nsiG/hnwSw5CMM+3/6dtLZaRb/jaIHBbKfKw+RGEgvnB0omWkxAk64jVI9WqPZQ=="],
+
+    "@perryts/perry-linux-x64": ["@perryts/perry-linux-x64@0.5.1665", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-klWx99yntaWD35yfF8/mHw5Idmf0f+L8/FZj3HfjAbNd5MvnW/Zg3ywo2yd+GU61o9Bg8hbzDSoXi5vO8k5/kw=="],
+
+    "@perryts/perry-linux-x64-musl": ["@perryts/perry-linux-x64-musl@0.5.1665", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-o21kkt0TmKydliE8vOSrBLrUr0ELA3R/3e18ITm4fbirIuGjZ8Ge6fEZMA5NsuYFeo0QNXOhk3Hm8abmXZ1KHQ=="],
+
+    "@perryts/perry-win32-arm64": ["@perryts/perry-win32-arm64@0.5.1665", "", { "os": "win32", "cpu": "arm64" }, "sha512-x++FHuLDKKJBXhHk2+9QseKVUniW3yuflkyZ1IL0+WomonMFcP5vUdTLuYEbyrW5qLCnfKZxyuoqad/jwNqDSQ=="],
+
+    "@perryts/perry-win32-x64": ["@perryts/perry-win32-x64@0.5.1665", "", { "os": "win32", "cpu": "x64" }, "sha512-gcf93NPdTPvV7PAygQdWt/2tmwHwHu59zgcutN9bbJwmBqPwHIDeblNI2/tMwIkhfjwZyALmnIJ46l7PgbDBLA=="],
+
     "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
 
     "@types/whatwg-mimetype": ["@types/whatwg-mimetype@3.0.2", "", {}, "sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA=="],
 
     "@types/ws": ["@types/ws@8.18.2", "", { "dependencies": { "@types/node": "*" } }, "sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w=="],
+
+    "@ward/api": ["@ward/api@workspace:packages/api"],
+
+    "@ward/menubar": ["@ward/menubar@workspace:apps/menubar"],
+
+    "@ward/server": ["@ward/server@workspace:apps/server"],
+
+    "@ward/web": ["@ward/web@workspace:apps/web"],
 
     "buffer-image-size": ["buffer-image-size@0.6.4", "", { "dependencies": { "@types/node": "*" } }, "sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ=="],
 

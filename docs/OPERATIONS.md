@@ -105,7 +105,7 @@ bun run install:helper
 bun run install:agent
 ```
 
-Review upstream changes before installing the privileged helper. `install:helper` asks for administrator approval. If you use Raycast, run `npm ci` and `npm run dev` again from `raycast/` to refresh its installed extension; stop the watcher after it registers.
+Review upstream changes before installing the privileged helper. `install:helper` asks for administrator approval. If you use the menu bar app, run `bun run install:menubar` to rebuild and replace it. For the launcher extension, run `npm ci` in `apps/raycast/`, then `npm run dev` (Raycast; stop the watcher after it registers) or `npm run build` and add `apps/raycast/dist` again (Tinycast).
 
 Changing the dnscrypt-proxy version in `mise.toml` does **not** update Ward's deployed resolver binary/configuration snapshot; replace it as described below. A Bun version change takes effect the next time the panel agent starts.
 
@@ -130,6 +130,8 @@ Do not run the installer on top of a running resolver or copy a user-writable ex
 | `/usr/local/libexec/dns-control-helper` | Restricted root-owned DNS helper |
 | `/etc/sudoers.d/dns-control` | Installing user's authorization for three helper actions |
 | `/var/log/dns-control-resolver*.log` | Resolver output and errors |
+| `~/Library/LaunchAgents/com.local.ward-menubar.plist` | Starts the menu bar app at login |
+| `~/Applications/Ward.app` | The menu bar app |
 | `~/.config/raycast/extensions/dns-control/` | Local Raycast extension, after import |
 
 ## Foreground development
@@ -153,20 +155,23 @@ sudo launchctl disable system/com.local.dnscrypt-proxy
 sudo launchctl bootout system/com.local.dnscrypt-proxy
 ```
 
-If Stop resolver already unloaded it, `bootout` will report that the service is not found. Confirm it is unloaded before removing the executable. Then remove Ward's two launchd definitions, helper and sudoers rule:
+If Stop resolver already unloaded it, `bootout` will report that the service is not found. Confirm it is unloaded before removing the executable. Then remove Ward's launchd definitions (the `ward-menubar` lines only if you installed the menu bar app), helper and sudoers rule:
 
 ```sh
 launchctl bootout "gui/$(id -u)/com.local.dns-control"
+launchctl bootout "gui/$(id -u)/com.local.ward-menubar"
+rm "$HOME/Library/LaunchAgents/com.local.ward-menubar.plist"
 rm "$HOME/Library/LaunchAgents/com.local.dns-control.plist"
 sudo rm /Library/LaunchDaemons/com.local.dnscrypt-proxy.plist
 sudo rm /usr/local/libexec/dns-control-helper
 sudo rm /etc/sudoers.d/dns-control
 ```
 
-Remove **Ward** in Raycast Settings → Extensions if installed. After privately backing up any configuration you want to keep, remove the following Ward-owned items in Finder (use **Go → Go to Folder** for system paths, with administrator approval):
+Remove **Ward** in Raycast or Tinycast's extension settings if installed. After privately backing up any configuration you want to keep, remove the following Ward-owned items in Finder (use **Go → Go to Folder** for system paths, with administrator approval):
 
 - `/Library/Application Support/DNS Control/`
 - `/var/log/dns-control-resolver.log` and `/var/log/dns-control-resolver.error.log`
+- `~/Applications/Ward.app`, if you installed the menu bar app
 - The Ward checkout, including its local state and logs
 
 The mise-installed Bun, Node.js and dnscrypt-proxy remain available for other tools; `mise prune` removes versions nothing else uses. Re-enable a previous resolver service only if you intentionally want it to manage DNS again.

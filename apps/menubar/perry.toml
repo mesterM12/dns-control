@@ -1,0 +1,5 @@
+[project]
+name = "Ward"
+version = "1.0.0"
+bundle_id = "com.local.ward.menubar"
+entry = "src/main.ts"

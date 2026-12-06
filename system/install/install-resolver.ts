@@ -35,7 +35,7 @@ const root = "/Library/Application Support/DNS Control";
 const label = "com.local.dnscrypt-proxy";
 const destinationConfig = `${root}/dnscrypt-proxy.toml`;
 const plist = `/Library/LaunchDaemons/${label}.plist`;
-const helper = resolve(import.meta.dir, "..", "privileged", "dns-control-helper");
+const helper = resolve(import.meta.dir, "..", "helper", "dns-control-helper");
 const user = process.env.USER;
 if (!user || !/^[a-z_][a-z0-9_-]*$/i.test(user)) throw new Error("Unable to determine a safe macOS username.");
 const work = await mkdtemp(join(tmpdir(), "dns-control-resolver-"));

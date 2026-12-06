@@ -1,22 +1,15 @@
 import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { controlPort, routes, type Status } from "@ward/api/status";
 
-const port = 43173;
-const statePath = `${import.meta.dir}/../state.json`;
+const repository = join(import.meta.dir, "..", "..", "..");
+const statePath = join(repository, "state.json");
+const publicDir = join(repository, "apps", "web", "public");
 const networksetup = "/usr/sbin/networksetup";
 const pgrep = "/usr/bin/pgrep";
 const route = "/sbin/route";
 const sudo = "/usr/bin/sudo";
 const helper = "/usr/local/libexec/dns-control-helper";
-
-type Status = {
-  enabled: boolean;
-  activeService: string | null;
-  activeInterface: string | null;
-  configuredResolvers: string[];
-  dnscryptRunning: boolean;
-  lastAction: string | null;
-  lastError: string | null;
-};
 
 let lastAction: string | null = null;
 let lastError: string | null = null;
@@ -108,9 +101,14 @@ function isLoopbackRequest(request: Request) {
   return host === "localhost" || host.startsWith("localhost:") || host === "127.0.0.1" || host.startsWith("127.0.0.1:") || host === "[::1]" || host.startsWith("[::1]:");
 }
 
-function isSameOrigin(request: Request) {
+// Changes need no credentials: the service only listens on loopback and the
+// helper accepts three fixed actions. The Origin rule only stops other websites
+// in a browser from changing DNS. Browsers always send Origin on a POST, so a
+// request without one comes from a local client (Raycast, Tinycast, the menu
+// bar app, curl), which is allowed.
+export function allowsChange(request: Request) {
   const origin = request.headers.get("origin");
-  if (!origin) return false;
+  if (origin === null) return true;
   try {
     return new URL(origin).host === request.headers.get("host");
   } catch {
@@ -119,15 +117,15 @@ function isSameOrigin(request: Request) {
 }
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
-const app = async (request: Request) => {
+export const app = async (request: Request) => {
   const url = new URL(request.url);
   if (!isLoopbackRequest(request)) return new Response("Not found", { status: 404 });
 
-  if (url.pathname === "/api/status" && request.method === "GET") {
+  if (url.pathname === routes.status && request.method === "GET") {
     return Response.json(status(), { headers });
   }
-  if (url.pathname === "/api/toggle" && request.method === "POST") {
-    if (!isSameOrigin(request)) return new Response("Forbidden", { status: 403, headers });
+  if (url.pathname === routes.toggle && request.method === "POST") {
+    if (!allowsChange(request)) return new Response("Forbidden", { status: 403, headers });
     const body = await request.json().catch(() => null) as { enabled?: unknown } | null;
     if (!body || typeof body.enabled !== "boolean") return new Response("Bad request", { status: 400, headers });
     try {
@@ -138,8 +136,8 @@ const app = async (request: Request) => {
       return Response.json(status(), { status: 500, headers });
     }
   }
-  if (url.pathname === "/api/stop-proxy" && request.method === "POST") {
-    if (!isSameOrigin(request)) return new Response("Forbidden", { status: 403, headers });
+  if (url.pathname === routes.stopResolver && request.method === "POST") {
+    if (!allowsChange(request)) return new Response("Forbidden", { status: 403, headers });
     try {
       return Response.json(await stopProxy(), { headers });
     } catch (error) {
@@ -149,26 +147,28 @@ const app = async (request: Request) => {
     }
   }
   if (url.pathname === "/" && request.method === "GET") {
-    return new Response(Bun.file(`${import.meta.dir}/../public/index.html`), { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
+    return new Response(Bun.file(join(publicDir, "index.html")), { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
   }
   if (url.pathname === "/app.css" && request.method === "GET") {
-    return new Response(Bun.file(`${import.meta.dir}/../public/app.css`), { headers: { ...headers, "Content-Type": "text/css; charset=utf-8" } });
+    return new Response(Bun.file(join(publicDir, "app.css")), { headers: { ...headers, "Content-Type": "text/css; charset=utf-8" } });
   }
   if (url.pathname === "/app.js" && request.method === "GET") {
-    return new Response(Bun.file(`${import.meta.dir}/../public/app.js`), { headers: { ...headers, "Content-Type": "text/javascript; charset=utf-8" } });
+    return new Response(Bun.file(join(publicDir, "app.js")), { headers: { ...headers, "Content-Type": "text/javascript; charset=utf-8" } });
   }
   if (url.pathname === "/favicon.svg" && request.method === "GET") {
-    return new Response(Bun.file(`${import.meta.dir}/../public/favicon.svg`), { headers: { ...headers, "Content-Type": "image/svg+xml" } });
+    return new Response(Bun.file(join(publicDir, "favicon.svg")), { headers: { ...headers, "Content-Type": "image/svg+xml" } });
   }
   if (url.pathname === "/favicon.ico" && request.method === "GET") {
-    return new Response(Bun.file(`${import.meta.dir}/../public/favicon.ico`), { headers: { ...headers, "Content-Type": "image/vnd.microsoft.icon" } });
+    return new Response(Bun.file(join(publicDir, "favicon.ico")), { headers: { ...headers, "Content-Type": "image/vnd.microsoft.icon" } });
   }
   if (request.method === "GET" && (url.pathname === "/fonts/geist.ttf" || url.pathname === "/fonts/jetbrains-mono.ttf")) {
-    return new Response(Bun.file(`${import.meta.dir}/../public${url.pathname}`), { headers: { ...headers, "Content-Type": "font/ttf" } });
+    return new Response(Bun.file(join(publicDir, url.pathname)), { headers: { ...headers, "Content-Type": "font/ttf" } });
   }
   return new Response("Not found", { status: 404, headers });
 };
 
-Bun.serve({ hostname: "127.0.0.1", port, fetch: app });
-Bun.serve({ hostname: "::1", port, fetch: app });
-console.log(`Ward listening at http://127.0.0.1:${port}`);
+if (import.meta.main) {
+  Bun.serve({ hostname: "127.0.0.1", port: controlPort, fetch: app });
+  Bun.serve({ hostname: "::1", port: controlPort, fetch: app });
+  console.log(`Ward listening at http://127.0.0.1:${controlPort}`);
+}
