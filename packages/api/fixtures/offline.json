@@ -1,0 +1,1 @@
+{"enabled":true,"activeService":"Wi-Fi","activeInterface":"en0","configuredResolvers":["127.0.0.1","::1"],"dnscryptRunning":false,"lastAction":"Enabled DNS proxy on Wi-Fi","lastError":"The local resolver did not answer DNS queries."}

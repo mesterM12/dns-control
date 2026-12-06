@@ -1,6 +1,6 @@
 # Ward — Brand identity
 
-A quiet protective sigil for a precise macOS network utility. Ward's identity is a geometric W inside an interrupted seal, shared across the browser panel, favicon and Raycast extension. It lights in Poisoned Sage when the local encrypted DNS resolver is selected and running. Automatic mode uses an unlit outline; it is an ordinary network configuration, not an alarm.
+A quiet protective sigil for a precise macOS network utility. Ward's identity is a geometric W inside an interrupted seal, shared across the browser panel, favicon, menu bar app and launcher extension. It lights in Poisoned Sage when the local encrypted DNS resolver is selected and running. Automatic mode uses an unlit outline; it is an ordinary network configuration, not an alarm.
 
 ## Palette
 
@@ -11,11 +11,11 @@ A quiet protective sigil for a precise macOS network utility. Ward's identity is
 - Bone `#F3F5EF`: primary text
 - Ember `#ED896F`: errors and warnings
 
-Use the accent sparingly. Interrupted paths, thin seals and deliberate spacing give the interface its character. Avoid heartbeat imagery, shields, padlocks, hacker clichés and excessive glow.
+Use the accent sparingly. Interrupted paths, thin seals and deliberate spacing give the interface its character. In the menu bar the sigil is a monochrome template image, so macOS tints it for light and dark menu bars: solid when encrypted DNS is active, faint for automatic DNS, and the seal around an exclamation mark when something needs attention. Avoid heartbeat imagery, shields, padlocks, hacker clichés and excessive glow.
 
 ## Typography
 
-Geist for application typography; JetBrains Mono for network facts, small labels and diagnostics. Both fonts are served locally, with their SIL Open Font Licenses in `public/fonts`. The interface makes no external font requests.
+Geist for application typography; JetBrains Mono for network facts, small labels and diagnostics. Both fonts are served locally, with their SIL Open Font Licenses in `apps/web/public/fonts`. The interface makes no external font requests.
 
 ## Interaction and voice
 
