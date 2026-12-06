@@ -1,5 +1,5 @@
-import { join, resolve } from "node:path";
-import { mkdtemp, chmod, rm, stat } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
+import { mkdtemp, chmod, realpath, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { validateResolverConfigPaths } from "./resolver-config";
 import { helperInstallCommands, printLine, shellQuote as q } from "./privileged-install";
@@ -17,7 +17,12 @@ if (args.some((arg, i) => i % 2 === 0 && !["--binary", "--config"].includes(arg)
 const suppliedBinary = option("--binary") ?? Bun.which("dnscrypt-proxy");
 const suppliedConfig = option("--config");
 if (!suppliedBinary || !suppliedConfig) throw new Error("Supply a dnscrypt-proxy binary and a reviewed --config file.");
-const binary = resolve(suppliedBinary);
+// Copy the real executable. A mise shim is a symlink to mise itself, so
+// installing it would put mise, not dnscrypt-proxy, in the root daemon's path.
+const binary = await realpath(suppliedBinary);
+if (basename(binary) === "mise") {
+  throw new Error('The resolver binary is a mise shim. Pass --binary "$(mise which dnscrypt-proxy)".');
+}
 const config = resolve(suppliedConfig);
 if (!(await stat(binary)).isFile() || !(await stat(config)).isFile()) {
   throw new Error("The binary and configuration must be regular files.");

@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Exercise the real CLI, but deny all actual installer subprocesses.
-async function runInstaller(configuration: string) {
+async function runInstaller(configuration: string, binary = "/usr/bin/true") {
   const directory = await mkdtemp(join(tmpdir(), "dns-control-installer-test-"));
   try {
     const config = join(directory, "reviewed.toml");
@@ -25,7 +25,7 @@ Bun.spawnSync = (command) => {
     const result = Bun.spawnSync([
       process.execPath, "--preload", preload,
       join(import.meta.dir, "install-resolver.ts"),
-      "--binary", "/usr/bin/true", "--config", config,
+      "--binary", binary, "--config", config,
     ], { stdout: "pipe", stderr: "pipe" });
     const commands: string[][] = await readFile(capture, "utf8").then(JSON.parse).catch(() => []);
     return {
@@ -65,4 +65,20 @@ test("validates a self-contained configuration before preparing installation", a
   const syntax = Bun.spawnSync(["/bin/sh", "-n", "-c", shell], { stdout: "pipe", stderr: "pipe" });
   expect(syntax.exitCode).toBe(0);
   expect(shell).toContain("/bin/launchctl disable system/com.local.dnscrypt-proxy");
+});
+
+test("refuses a mise shim, which would install mise instead of the resolver", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "dns-control-shim-test-"));
+  try {
+    const mise = join(directory, "mise");
+    const shim = join(directory, "dnscrypt-proxy");
+    await writeFile(mise, "");
+    await symlink(mise, shim);
+    const result = await runInstaller(`listen_addresses = ['127.0.0.1:53', '[::1]:53']\n`, shim);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.output).toContain("mise which dnscrypt-proxy");
+    expect(result.commands).toEqual([]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

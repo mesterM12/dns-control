@@ -16,7 +16,7 @@ Your configuration must:
 
 Review provider privacy policies yourself. A DNS stamp identifies an endpoint and its declared properties; it is not independent evidence of the provider's practices. The starter example uses a static public stamp with an upstream IP, avoiding bootstrap DNS and external resolver-list caches. It requires IPv4 connectivity to that upstream even though it accepts local queries over IPv6.
 
-For example, with a mise-managed executable already installed:
+For example, with the dnscrypt-proxy that `mise install` placed in the checkout:
 
 ```sh
 bun run install:resolver \
@@ -38,7 +38,7 @@ bun run install:agent
 open http://127.0.0.1:43173
 ```
 
-Check `logs/launchd.err.log` locally for startup errors. If you moved the checkout or changed the Bun executable path, reinstall the agent: it remembers both absolute paths. A second foreground server on port 43173 can also prevent startup.
+Check `logs/launchd.err.log` locally for startup errors. If you moved the checkout or reinstalled mise elsewhere, reinstall the agent: it remembers both absolute paths. The agent starts the Bun pinned in `mise.toml`, so an untrusted or missing tool also stops it; run `mise trust` and `mise install` in the checkout. A second foreground server on port 43173 can also prevent startup.
 
 ### Encrypted DNS will not turn on
 
@@ -55,7 +55,7 @@ An unloaded service will not appear in `launchctl print`. Do not kill an unfamil
 
 ### Another resolver or VPN is already running
 
-Ward needs exclusive ownership of its two loopback DNS endpoints. If you previously started Homebrew's dnscrypt-proxy service, stop that service using the same account/context that started it before enabling Ward. For a service you intentionally ran as root, the matching command is `sudo brew services stop dnscrypt-proxy`; for a user service it is `brew services stop dnscrypt-proxy`.
+Ward needs exclusive ownership of its two loopback DNS endpoints. If you previously started a Homebrew dnscrypt-proxy service, stop that service using the same account/context that started it before enabling Ward. For a service you intentionally ran as root, the matching command is `sudo brew services stop dnscrypt-proxy`; for a user service it is `brew services stop dnscrypt-proxy`.
 
 A VPN may own the default route or enforce its own DNS. Ward may show no matching network service or refuse to switch. Disconnect the VPN to test a normal Wi-Fi/Ethernet connection, or use the VPN's DNS controls. Ward does not override managed profiles or configure every network service at once. Recheck Ward after changing networks.
 
@@ -107,14 +107,14 @@ bun run install:agent
 
 Review upstream changes before installing the privileged helper. `install:helper` asks for administrator approval. If you use Raycast, run `npm ci` and `npm run dev` again from `raycast/` to refresh its installed extension; stop the watcher after it registers.
 
-Homebrew or mise upgrades do **not** update Ward's deployed resolver binary/configuration snapshot.
+Changing the dnscrypt-proxy version in `mise.toml` does **not** update Ward's deployed resolver binary/configuration snapshot; replace it as described below. A Bun version change takes effect the next time the panel agent starts.
 
 ### Replace the deployed resolver
 
 1. Choose **Stop resolver**, confirm automatic DNS and working connectivity, and review the new executable/configuration. Avoid doing this during a network transition.
 2. Back up the deployed configuration **outside the repository**, keeping it readable only by root. For example, `sudo cp -p "/Library/Application Support/DNS Control/dnscrypt-proxy.toml" "/Library/Application Support/DNS Control/dnscrypt-proxy.toml.backup"`. This overwrites an older backup with that name, so choose a new name if you need to retain it.
 3. After confirming the backup, remove only the deployed TOML with `sudo rm "/Library/Application Support/DNS Control/dnscrypt-proxy.toml"`.
-4. Run `bun run install:resolver` with the reviewed binary and configuration paths, as in the README. It installs a new snapshot and leaves it disabled. If installation fails, stay on automatic DNS while you fix it; the backup preserves your old settings.
+4. Run `bun run install:resolver` with the reviewed binary (`--binary "$(mise which dnscrypt-proxy)"`) and configuration paths, as in the README. A mise shim path is refused because it points to mise, not the resolver. It installs a new snapshot and leaves it disabled. If installation fails, stay on automatic DNS while you fix it; the backup preserves your old settings.
 5. Enable from the panel and verify both loopback DNS queries before relying on it.
 
 Do not run the installer on top of a running resolver or copy a user-writable executable into the root service by hand. Keep backups private; they may contain credentials.
@@ -169,7 +169,7 @@ Remove **Ward** in Raycast Settings → Extensions if installed. After privately
 - `/var/log/dns-control-resolver.log` and `/var/log/dns-control-resolver.error.log`
 - The Ward checkout, including its local state and logs
 
-Bun, Node.js, Homebrew and their dnscrypt-proxy package remain available for other tools. Re-enable a previous resolver service only if you intentionally want it to manage DNS again.
+The mise-installed Bun, Node.js and dnscrypt-proxy remain available for other tools; `mise prune` removes versions nothing else uses. Re-enable a previous resolver service only if you intentionally want it to manage DNS again.
 
 ## Screenshot provenance
 

@@ -32,7 +32,7 @@ Ward changes the DNS settings of the active macOS network service. It does not e
 
 ## Install on a new Mac
 
-This is a source installation. You need an administrator account, an internet connection and a Mac supported by the current [Homebrew](https://docs.brew.sh/Installation) and [Bun](https://bun.sh/docs/installation) releases. Raycast and Node.js are optional. The example below uses an IPv4 internet connection and supports both IPv4 and IPv6 local DNS clients.
+This is a source installation. You need an administrator account, an internet connection and a Mac supported by current [Bun](https://bun.sh/docs/installation) releases. [mise](https://mise.jdx.dev/) installs the project's tools; Raycast is optional. The example below uses an IPv4 internet connection and supports both IPv4 and IPv6 local DNS clients.
 
 ### 1. Install the tools
 
@@ -42,36 +42,35 @@ Open **Terminal**. Install Apple's Command Line Tools, then finish the macOS ins
 xcode-select --install
 ```
 
-If macOS says the tools are already installed, continue. Install [Homebrew](https://brew.sh/) using its official installer:
+If macOS says the tools are already installed, continue. Install [mise](https://mise.jdx.dev/getting-started.html) using its official installer, activate it in your shell, then open a new Terminal window:
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+curl https://mise.run | sh
+echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshrc
 ```
 
-Follow the installer's **Next steps** to add Homebrew to your shell. Its instructions account for the different paths on Apple silicon and Intel Macs. Then install Bun and dnscrypt-proxy:
-
-```sh
-brew install oven-sh/bun/bun dnscrypt-proxy
-bun --version
-"$(brew --prefix dnscrypt-proxy)/sbin/dnscrypt-proxy" -version
-```
-
-Leave the Homebrew resolver service stopped. Ward installs and manages its own copy; two resolvers cannot own the same port. If you already run another DNS service, review the [existing-resolver guidance](docs/OPERATIONS.md#another-resolver-or-vpn-is-already-running) first.
+If you already use mise, skip this step.
 
 ### 2. Download and build Ward
 
-Choose a permanent home for the checkout. These commands use HTTPS, so no GitHub account or SSH key is needed to clone:
+Choose a permanent home for the checkout. These commands use HTTPS, so no GitHub account or SSH key is needed to clone. `mise install` installs the Bun and dnscrypt-proxy versions pinned in [`mise.toml`](mise.toml):
 
 ```sh
 mkdir -p ~/Applications
 cd ~/Applications
 git clone https://github.com/mesterM12/dns-control.git
 cd dns-control
+mise trust
+mise install
+bun --version
+dnscrypt-proxy -version
 bun install --frozen-lockfile
 bun run build
 ```
 
-The build creates `public/app.js`, which is intentionally excluded from Git. Keep this folder in place: the login service runs directly from it.
+The build creates `public/app.js`, which is intentionally excluded from Git. Keep this folder in place: the login service runs directly from it, using the Bun pinned in `mise.toml`.
+
+mise installs only the dnscrypt-proxy executable and never starts it. Ward installs and manages its own copy; two resolvers cannot own the same port. If you already run another DNS service, review the [existing-resolver guidance](docs/OPERATIONS.md#another-resolver-or-vpn-is-already-running) first.
 
 ### 3. Choose and install a resolver
 
@@ -80,17 +79,16 @@ The included [starter configuration](examples/cloudflare-doh.toml) explicitly us
 If that provider suits you, run these commands from the checkout:
 
 ```sh
-"$(brew --prefix dnscrypt-proxy)/sbin/dnscrypt-proxy" \
-  -config "$PWD/examples/cloudflare-doh.toml" -check
+dnscrypt-proxy -config "$PWD/examples/cloudflare-doh.toml" -check
 
 bun run install:resolver \
-  --binary "$(brew --prefix dnscrypt-proxy)/sbin/dnscrypt-proxy" \
+  --binary "$(mise which dnscrypt-proxy)" \
   --config "$PWD/examples/cloudflare-doh.toml"
 ```
 
 Approve the macOS administrator prompt. Ward validates the file, installs a root-owned resolver/configuration snapshot and a restricted helper, and leaves its resolver service disabled. **Installation does not change your DNS.** An existing installed configuration is never overwritten automatically.
 
-Prefer your own provider or an existing mise installation? See [custom configuration](docs/OPERATIONS.md#use-your-own-resolver-configuration). No provider is selected unless you explicitly install its configuration.
+Prefer your own provider? See [custom configuration](docs/OPERATIONS.md#use-your-own-resolver-configuration). No provider is selected unless you explicitly install its configuration.
 
 ### 4. Start Ward and try the sigil
 
@@ -114,12 +112,12 @@ Both commands should return addresses. Expand **Connection details** to confirm 
 
 ## Raycast (optional)
 
-Install [Raycast](https://www.raycast.com/) first. From the Ward checkout, install Node.js 24 LTS and import the local extension:
+Install [Raycast](https://www.raycast.com/) first. From the Ward checkout, install Node.js 24 LTS (pinned in [`raycast/mise.toml`](raycast/mise.toml)) and import the local extension:
 
 ```sh
-brew install node@24
-export PATH="$(brew --prefix node@24)/bin:$PATH"
 cd raycast
+mise trust
+mise install
 npm ci
 npm run dev
 ```
@@ -134,7 +132,7 @@ Keep Raycast running while the development command registers the extension. Once
 | **Ward: Automatic** | Restore network-provided DNS |
 | **Ward: Open Panel** | Open the local control panel |
 
-This is a local extension. No Raycast Store username, account or publication is required to build and lint it. If Node.js 24 is already installed, skip the Homebrew step and ensure `node` and `npm` are available in your terminal.
+This is a local extension. No Raycast Store username, account or publication is required to build and lint it.
 
 ## How it runs
 
@@ -152,7 +150,7 @@ bun run check
 bun run test
 ```
 
-`check` builds the browser and server. Tests cover installer safeguards, client behavior and mocked privileged-helper scenarios without changing live DNS. The helper tests also require Python 3; check `python3 --version` (Apple's Command Line Tools normally provide it), or install it with `brew install python`.
+`check` builds the browser and server. Tests cover installer safeguards, client behavior and mocked privileged-helper scenarios without changing live DNS. The helper tests also require Python 3; check `python3 --version` (Apple's Command Line Tools normally provide it), or install it with `mise use -g python`.
 
 For a foreground panel, stop the installed panel agent first to free port 43173, then run `bun run start` from the checkout. See [foreground development](docs/OPERATIONS.md#foreground-development).
 
