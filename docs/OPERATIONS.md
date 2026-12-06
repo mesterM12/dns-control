@@ -131,7 +131,7 @@ Do not run the installer on top of a running resolver or copy a user-writable ex
 | `/etc/sudoers.d/dns-control` | Installing user's authorization for three helper actions |
 | `/var/log/dns-control-resolver*.log` | Resolver output and errors |
 | `~/Library/LaunchAgents/com.local.ward-menubar.plist` | Starts the menu bar app at login |
-| `~/Applications/Ward.app` | The menu bar app |
+| `/Applications/Ward.app` | The menu bar app, signed with the **Ward Local Code Signing** identity in your login keychain |
 | `~/.config/raycast/extensions/dns-control/` | Local Raycast extension, after import |
 
 ## Foreground development
@@ -171,7 +171,7 @@ Remove **Ward** in Raycast or Tinycast's extension settings if installed. After 
 
 - `/Library/Application Support/DNS Control/`
 - `/var/log/dns-control-resolver.log` and `/var/log/dns-control-resolver.error.log`
-- `~/Applications/Ward.app`, if you installed the menu bar app, and its signing identity: `security delete-identity -c "Ward Local Code Signing"`
+- `/Applications/Ward.app`, if you installed the menu bar app, and its signing identity: `security delete-identity -c "Ward Local Code Signing"`
 - The Ward checkout, including its local state and logs
 
 The mise-installed Bun, Node.js and dnscrypt-proxy remain available for other tools; `mise prune` removes versions nothing else uses. Re-enable a previous resolver service only if you intentionally want it to manage DNS again.

@@ -127,9 +127,9 @@ bun run setup:signing
 bun run install:menubar
 ```
 
-`setup:signing` creates a self-signed code-signing identity, **Ward Local Code Signing**, in your login keychain; the key never leaves this Mac and only `codesign` may use it. `install:menubar` signs `Ward.app` with it. An ad-hoc signed build works too, but on macOS 27 the system then tracks its menu bar icon by app name instead of bundle identifier, so menu bar managers such as Ice 2 can't show, hide or open it.
+`setup:signing` creates a self-signed code-signing identity, **Ward Local Code Signing**, in your login keychain; the key never leaves this Mac and only `codesign` may use it. `install:menubar` signs `Ward.app` with it and installs it in `/Applications`. Both matter on macOS 27: unless an app is properly signed (not ad-hoc) *and* in `/Applications`, the system tracks its menu bar icon by app name instead of bundle identifier, so menu bar managers such as Ice 2 can't show, hide or open it.
 
-This builds the app, copies it to `~/Applications/Ward.app` and starts it at login. **Quit Ward Menu** stops it until you next log in or open the app. The build needs Apple's Command Line Tools and the Rust toolchain that `mise install` added in step 2; the Tauri CLI comes from the project's dependencies.
+This builds the app, copies it to `/Applications/Ward.app` (your account must be an administrator) and opens it at login. **Quit Ward Menu** stops it until you next log in or open the app. The build needs Apple's Command Line Tools and the Rust toolchain that `mise install` added in step 2; the Tauri CLI comes from the project's dependencies.
 
 ## Raycast or Tinycast (optional)
 
